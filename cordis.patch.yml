@@ -1,0 +1,6 @@
+- insert:
+    - id: gitlab-dap
+      name: dsh-gitlab-dap
+      config:
+        serverName: gitlab
+        instance: https://jihulab.com

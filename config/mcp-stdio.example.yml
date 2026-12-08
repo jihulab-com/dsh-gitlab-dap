@@ -1,0 +1,21 @@
+# Apply only if the profile has no working connection named gitlab.
+- insert:
+    - id: gitlab-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: gitlab
+        transport: stdio
+        command: npx
+        args:
+          - --yes
+          - mcp-remote@0.16.6
+          - https://jihulab.com/api/v4/mcp
+          - --static-oauth-client-metadata
+          - '{"scope":"mcp"}'
+          - --header
+          - 'X-Gitlab-Enabled-Mcp-Server-Toolsets:core,merge_requests,repository,ci,duo_agent_platform'
+        env:
+          MCP_REMOTE_CONFIG_DIR: !!js '(process.env.XDG_CONFIG_HOME || process.env.HOME + "/.config") + "/dsh-gitlab-dap/mcp-auth"'
+        toolCallTimeoutMs: 120000
+        startupTimeoutMs: 300000
+        failOnStartupError: true

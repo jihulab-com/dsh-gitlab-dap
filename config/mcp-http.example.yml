@@ -1,0 +1,13 @@
+# Use only after verifying a fine-grained PAT supports every required DAP tool.
+# Store the secret through DSH credentials, then use its reference below.
+- insert:
+    - id: gitlab-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: gitlab
+        transport: streamable-http
+        url: https://jihulab.com/api/v4/mcp
+        expandTemplates: true
+        headers:
+          Authorization: 'Bearer ${credential:gitlab-mcp}'
+          X-Gitlab-Enabled-Mcp-Server-Toolsets: core,merge_requests,repository,ci,duo_agent_platform
