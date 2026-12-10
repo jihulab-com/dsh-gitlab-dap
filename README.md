@@ -1,7 +1,6 @@
-# DeepSeek Harness GitLab 研发协作插件 0.1.3
+# DeepSeek Harness GitLab 研发协作插件 0.1.4
 
 在 DeepSeek Harness（DSH）中通过 GitLab 官方 MCP 读取合并请求、汇总变更和未决讨论，并按用户授权委派 GitLab Duo Agent Platform（DAP）代码评审 `code_review/v1`。支持查询进度及恢复已有评审会话。
-能力与 WorkBuddy「GitLab 研发协作专家」（`gitlab-collaboration`，在同组 `workbuddy-gitlab` 仓库维护）保持一致，可迁移其评审回执。
 
 作者：极狐GitLab。发布主体：极狐信息技术（湖北）有限公司。
 使用反馈及维护联系：[jpkang@gitlab.cn](mailto:jpkang@gitlab.cn)。
@@ -24,16 +23,22 @@ tests/                  基于真实 DSH 运行时和模拟远端响应的测试
 1. 使用 Node.js 24.9 或更新版本，以及 DSH `0.2.2-rc.3` 至 `0.2.2-rc.5`。没有 `dsh` 命令时，可用 `npx --yes @deepseek-ai/dsh@0.2.2-rc.5` 代替下文的 `dsh`。
 2. 安装到已有 profile。以下以 `desktop` 为例，安装只添加插件层，任选一种方式：
 
-   - 从 [GitHub Releases](https://github.com/jihulab-com/dsh-gitlab-dap/releases) 下载 `dsh-gitlab-dap-0.1.3.tgz` 后安装：
+   - 从 npm 安装 [`dsh-gitlab-dap`](https://www.npmjs.com/package/dsh-gitlab-dap)：
 
      ```sh
-     dsh plugin --profile desktop add ./dsh-gitlab-dap-0.1.3.tgz
+     dsh plugin --profile desktop add dsh-gitlab-dap
+     ```
+
+   - 从 [GitHub Releases](https://github.com/jihulab-com/dsh-gitlab-dap/releases) 下载 `dsh-gitlab-dap-0.1.4.tgz` 后安装：
+
+     ```sh
+     dsh plugin --profile desktop add ./dsh-gitlab-dap-0.1.4.tgz
      ```
 
    - 直接从 GitHub 安装。插件不需要构建，无需额外授权；请固定到发布 tag 或提交，避免后续推送改变已安装的代码：
 
      ```sh
-     dsh plugin --profile desktop add github:jihulab-com/dsh-gitlab-dap#v0.1.3
+     dsh plugin --profile desktop add github:jihulab-com/dsh-gitlab-dap#v0.1.4
      ```
 
    - 从源码构建：
@@ -42,7 +47,7 @@ tests/                  基于真实 DSH 运行时和模拟远端响应的测试
      npm ci --ignore-scripts
      npm test
      npm run pack:plugin
-     dsh plugin --profile desktop add ./dsh-gitlab-dap-0.1.3.tgz
+     dsh plugin --profile desktop add ./dsh-gitlab-dap-0.1.4.tgz
      ```
 
    安装后运行 `dsh --profile desktop --dump-config`，输出中应有 `# == dsh-gitlab-dap` 插件层。
@@ -59,7 +64,7 @@ dsh --profile desktop --patch ./config/mcp-stdio.example.yml
 该模板启动固定版本 `mcp-remote@0.16.6`，用浏览器完成当前用户的 OAuth 授权。
 scope 固定为 `mcp`，凭据由 mcp-remote 保存在独立的用户配置目录。
 授权由 DSH 和目标 GitLab 完成，不要把密码、Token 或授权码发进聊天。
-不要再通过 MCP Manager 注册同名连接，也不要把其他客户端（包括 WorkBuddy）的授权缓存复制进来。
+不要再通过 MCP Manager 注册同名连接，也不要把其他客户端的授权缓存复制进来。
 安装、升级和加载插件都不会启动真实 DAP Flow。
 
 | 环境 | MCP 地址 |
@@ -162,26 +167,6 @@ Host 重启后，在原观察会话恢复且 MCP 连接可用时，插件重新�
 
 journal 使用自己的 schema v1。未知数据库或版本会拒绝打开，保留原数据。可通过远端历史接管已知 workflow。
 
-## 迁移 WorkBuddy 回执
-
-支持 `gitlab-collaboration 0.3.1` 的 `runs(id, target, created_at, payload)` SQLite 结构，
-其中 payload 的 `schema_version` 为 `1`。0.3.2 未改动 journal，结构相同。
-先停止旧客户端写入，并从 `gitlab_dap_check` 核实当前 GitLab 用户 ID。
-确认旧 scope 属于该账号后，在源码目录执行，替换示例中的 scope 和 ID：
-
-```sh
-node src/migrate.mjs \
-  --source "$HOME/.workbuddy/gitlab-collaboration-state/sessions.sqlite3" \
-  --state-dir "$HOME/.local/state/dsh-gitlab-collaboration" \
-  --legacy-scope 'https://jihulab.com:user-42' \
-  --instance https://jihulab.com --server-name gitlab --user-id 42
-```
-
-迁移只读旧库，在新库中事务性导入，保留 run ID、workflow ID、head 和未决占位。
-同一批次重复运行不重复导入。冲突时整批回滚，旧库保持不变。
-旧输入摘要算法由调用者决定，无法与新摘要安全比较；带旧输入记录的 workflow
-继续通过 GitLab 页面处理输入，避免迁移后重复提交。迁移不复制 OAuth 凭据，也不调用远端。
-
 ## 卸载
 
 ```sh
@@ -207,13 +192,13 @@ npm test
 1. 修改 `package.json` 的 `version`，同步本 README 的版本标题和安装命令中的包名。
 2. 在 `CHANGELOG.md` 添加版本说明，并更新 `VALIDATION.md` 的实际验证范围和 `COMPATIBILITY.md` 的基线。
 3. 运行 `npm run pack:plugin` 生成 `dsh-gitlab-dap-<版本>.tgz`，安装到 DSH 验收后在 JiHuLab 的 `main` 上打 tag `v<版本>`。
-4. 将 `main` 和 tag 同步到 GitHub 镜像，并在 GitHub Release 上传同一个 tgz。推送时加 `GIT_TRACE2_EVENT=0`，避免本机 Git 事件钩子把额外引用一起推送：
+4. 运行 `scripts/publish-github.sh <版本>`，把该 tag 作为一个由 `jihulab-com` 署名的快照提交发布到 GitHub，然后在 GitHub 上用已发布的 tag 创建 Release 并上传同一个 tgz。
+5. 用 `jihu-gitlab` 账号把同一个 tgz 发布到 npm：`npm publish ./dsh-gitlab-dap-<版本>.tgz --access public --otp <验证码>`。
 
-   ```sh
-   GIT_TRACE2_EVENT=0 git push github main:main v<版本>
-   ```
-
-JiHuLab 是唯一的开发源；不要在 GitHub 上提交或新建 tag，Release 使用已同步的 tag。
+JiHuLab 是唯一的开发源，保留完整历史；GitHub 每个版本只有一个快照提交，两边历史不同，不要直接把 `main` 推送到 GitHub。
+脚本只做快进推送，拒绝覆盖 GitHub 上已有的 tag，并设置 `GIT_TRACE2_EVENT=0`，避免本机 Git 事件钩子把额外引用一起推送。
+不要在 GitHub 上提交或新建 tag。
+`package.json` 的 `repository` 必须指向 GitHub 仓库：DSH 社区插件索引据此确认 npm 包归属，指向其他地址时插件不会出现在「插件 → 发现」中。
 
 已发布的 tgz 不覆盖；正式修改发布内容时应递增版本号。
 
@@ -221,8 +206,6 @@ JiHuLab 是唯一的开发源；不要在 GitHub 上提交或新建 tag，Releas
 
 - 保留实例与账号隔离、真实评审授权和 journal 防重复启动约束。
 - 认证配置、Token、联调数据库和真实任务输出不进入源码版本管理或发布包。
-- 两个技能的行为约束与 WorkBuddy 专家包同名技能保持一致；工具调用细节按本插件实现编写，不复制 `journal.py`。
-- WorkBuddy 专家与 Buddy 配置在 `workbuddy-gitlab` 单独维护。
 
 实现依据：[DSH 插件接口](https://github.com/deepseek-ai/deepseek-harness/tree/39163dd30f703a79079e2d2446545cff3c453738/docs/user/develop)、
 [GitLab MCP](https://docs.gitlab.com/user/model_context_protocol/mcp_server/)。

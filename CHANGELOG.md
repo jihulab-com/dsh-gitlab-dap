@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Point `repository` in `package.json` at the GitHub repository. The DSH community plugin index only accepts an npm package whose `repository` matches the listed GitHub repository, so 0.1.3 did not appear in Plugins → Discover. Plugin behavior is unchanged.
+- Publish to GitHub as one `jihulab-com` snapshot commit per release with `scripts/publish-github.sh`; JiHuLab keeps the full history.
+- Document installing from npm with `dsh plugin add dsh-gitlab-dap` and publishing the release tgz to npm.
+- Remove WorkBuddy details from the README, `VALIDATION.md` and `COMPATIBILITY.md`, and move the receipt migration steps to the recovery reference.
+
 ## 0.1.3
 
 - Fix remote history matching: GitLab records a `code_review/v1` goal as the MR iid and links the MR in `source_merge_requests`, so history never matched an MR. Active sessions from other clients now block a duplicate start, and `gitlab_dap_bind` and `gitlab_dap_adopt` can find their candidates. An exact MR URL goal is still accepted; an iid alone never matches.

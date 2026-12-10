@@ -1,6 +1,14 @@
 # 验证记录
 
-最近更新：2026-12-08，Asia/Shanghai。当前插件版本：0.1.3。
+最近更新：2026-12-10，Asia/Shanghai。当前插件版本：0.1.4。
+
+## 2026-12-10 0.1.4 npm 包归属修正
+
+0.1.3 已被 awesome-dsh-plugin 收录，但没有进入 DSH「插件 → 发现」使用的索引。该索引的 `scripts/probe-npm.mjs` 要求 npm 最新版本的 `repository` 指向所收录的 GitHub 仓库，而 0.1.3 指向 JiHuLab。0.1.4 改为 GitHub 地址，插件源码与 0.1.3 相同，技能只调整了恢复说明中的迁移步骤，因此未重复真实验收。
+
+- 37 项测试在 DSH `0.2.2-rc.3`、`rc.4`、`rc.5` 上全部通过。
+- 在临时 DSH home 中用 DSH `0.2.2-rc.5` 安装 0.1.4 tgz，`--dump-config` 显示 `dsh-gitlab-dap` 层。
+- 发布到 npm 后能否进入索引，尚待验证。
 
 ## 2026-12-08 0.1.3 真实只读验收与修复
 
@@ -23,14 +31,7 @@
 
 - 37 项测试在 DSH `0.2.2-rc.3`、`rc.4`、`rc.5` 上全部通过。新增和改写的 4 项历史与检查测试在修复前的代码上失败。
 - 在临时 DSH home 中用 DSH `0.2.2-rc.5` 执行 `dsh plugin add github:jihulab-com/dsh-gitlab-dap#<commit>`：无需构建授权，只安装 `files` 列出的文件，`--dump-config` 显示 `dsh-gitlab-dap` 层。pnpm 提示的 `@deepseek-ai/dsh*` peer 缺失由 DSH 运行时提供。
-
-## 2026-11-27 文档与技能对齐 WorkBuddy
-
-README、两个技能及参考文件按 WorkBuddy `gitlab-collaboration` 0.3.2 的结构和行为约束改写，工具调用细节保持本插件实现；源码未改动，`validation.md`、`compatibility.md` 改名为大写。
-
-- `npm run check` 与 `npm test` 在 DSH `0.2.2-rc.5` 上通过。
-- 技能 frontmatter 仍为单行 `description`，插件注册的两个技能名称不变。
-- 文中引用的工具名、状态名、字段名（`pending_key`、`head_before`/`head_after`、`project_eligibility` 等）已与 `src/` 核对。
+- 发布后，在临时 DSH home 中用 DSH `0.2.2-rc.5` 执行 `dsh plugin add dsh-gitlab-dap`：从 npm 安装 0.1.3，profile 依赖记为 `^0.1.3`，`--dump-config` 显示 `dsh-gitlab-dap` 层。DSH 自动将新发布的版本加入 pnpm `minimumReleaseAgeExclude`。
 
 ## 本地自动化检查
 
@@ -46,7 +47,6 @@ README、两个技能及参考文件按 WorkBuddy `gitlab-collaboration` 0.3.2 �
 | 写保护 | 真实 DSH guard 在 allow 策略后仍拒绝原始和嵌套的 MCP 写调用。 |
 | 插件生命周期 | 安装后注册工具和两个技能，卸载时移除。真实 DSH 原生执行器、Agent 注册表和 jobs 运行时可启动观察、模拟 Host 重启后恢复，停止本地等待不产生远端写入。 |
 | 状态文件 | 未知 journal 格式拒绝打开；拒绝符号链接和未来版本；Windows 启动时拒绝。 |
-| 迁移 | 合成的 WorkBuddy 0.3.1 回执迁移不改动源库；冲突时回滚，旧输入保持阻断。 |
 | 摘要 | MR 摘要页保留源数据，并明确标出分页和字节上限。 |
 
 使用 Node.js 24.9 或更新版本运行：
@@ -80,5 +80,4 @@ resource_metadata="https://jihulab.com/.well-known/oauth-protected-resource/api/
 - [ ] 验证该客户端的 job 通知，包括空闲会话的表现。
 - [ ] 由第二位用户独立安装和授权。
 
-设计参考了此前失败的 WorkBuddy 试点，其结果不作为本插件的验证依据。
 除 2026-11-19 经用户授权的一次评审外，验证期间没有启动真实 Flow。

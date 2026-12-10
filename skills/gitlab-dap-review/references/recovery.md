@@ -34,4 +34,16 @@ Only after a previous run is `finished`, `failed`, `stopped` or reliably not cre
 
 ## WorkBuddy receipts
 
-`src/migrate.mjs` imports WorkBuddy `gitlab-collaboration` 0.3.1 JSON-payload receipts (journal schema v1). Stop old-client writes first, verify the account mapping and follow the README migration procedure. Imported workflows with old input digests require further input through GitLab because the old digest recipe is not fixed.
+`src/migrate.mjs` imports WorkBuddy `gitlab-collaboration` 0.3.1 JSON-payload receipts (journal schema v1). 0.3.2 uses the same schema.
+
+Stop old-client writes first. Get the current GitLab user ID from `gitlab_dap_check` and confirm the legacy scope belongs to that account. Then run this in the plugin directory, replacing the example scope and ID:
+
+```sh
+node src/migrate.mjs \
+  --source "$HOME/.workbuddy/gitlab-collaboration-state/sessions.sqlite3" \
+  --state-dir "$HOME/.local/state/dsh-gitlab-collaboration" \
+  --legacy-scope 'https://jihulab.com:user-42' \
+  --instance https://jihulab.com --server-name gitlab --user-id 42
+```
+
+The migration only reads the source, makes no remote calls and copies no OAuth credentials. It imports run IDs, workflow IDs, heads and unresolved reservations in one transaction: a repeat run imports nothing twice, and a conflict rolls back the whole batch. Imported workflows with old input digests require further input through GitLab because the old digest recipe is not fixed.
